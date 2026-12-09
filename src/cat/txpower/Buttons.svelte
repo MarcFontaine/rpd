@@ -1,25 +1,35 @@
 <script lang="ts">
-import {set_OP_MODE_OFF, set_OP_MODE_RX ,set_OP_MODE_TX_LOW,
-  set_OP_MODE_TX_MID, set_OP_MODE_TX_FULL } from '../../cat';
+  import {ui_action} from '../../cat';
+  import {btn, UI_Button} from '../../ui/actions';
 </script>
 <div class="grid-container">
-<button onclick={set_OP_MODE_OFF} >
+  <button
+    onclick={()=>ui_action(btn(UI_Button.XK852_Mode_Off))}
+    >
   Off
 </button>
 
-<button onclick={set_OP_MODE_RX} >
+  <button
+    onclick={()=>ui_action(btn(UI_Button.XK852_Mode_RxOnly))}
+    >
   Receive Only
 </button>
 
-<button onclick={set_OP_MODE_TX_LOW} >
+  <button
+    onclick={()=>ui_action(btn(UI_Button.TX_POWER_Low))}
+    >
   TX Low Power
 </button>
 
-<button onclick={set_OP_MODE_TX_MID} >
+  <button
+    onclick={()=>ui_action(btn(UI_Button.TX_POWER_Mid))}
+    >
   TX Medium Power
 </button>
 
-<button onclick={set_OP_MODE_TX_FULL} >
+  <button
+    onclick={()=>ui_action(btn(UI_Button.TX_POWER_Full))}
+    >
   TX Full Power
 </button>
 </div>

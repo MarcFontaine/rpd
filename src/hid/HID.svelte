@@ -1,9 +1,11 @@
 <script module lang="ts">
 import {gui, rig, mobileMode } from '../state.svelte';
 import { ConfigVar } from '../config/ConfigVar.svelte';
-import {setFrequencyRateLimited} from '../cat';
 import Option from '../settings/Options.svelte';
 import {buttonConfig} from './ButtonConfig.svelte';
+
+import {ui_action} from '../cat';
+import {btn, UI_Button} from '../ui/actions';
 
 export {HIDsettings};
 
@@ -93,13 +95,16 @@ function handleButtons(prev:HidData , now:HidData) {
 };
 
 function handleWheel(prev:HidData , now:HidData) {
-    if (prev.axisA != now.axisA || prev.axisB != now.axisB ) {
-	setFrequencyRateLimited(clamp(
-	    frequency
+  if (prev.axisA != now.axisA || prev.axisB != now.axisB ) {
+    const f=clamp(
+		frequency
 		+ delta(now.axisA, prev.axisA) * speed
 		+ delta(now.axisB, prev.axisB) * speed /10000 * magnetTuningSpeed.value
-	));
-    };
+	);
+     ui_action(
+      {cmd: UI_Dial.SetFrequencyRateLimit, f: frequency}
+    )
+  }
 };
 
 // https://github.com/WICG/webhid/issues/105

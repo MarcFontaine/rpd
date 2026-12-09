@@ -1,6 +1,7 @@
 <script lang="ts">
 import {rig} from '../state.svelte';
-import {syncRig} from '../cat';
+import {ui_action} from '../cat';
+import {btn, UI_Button} from '../ui/actions';
 
 const formatter = new Intl.DateTimeFormat('en-US',{
   hourCycle: 'h24',
@@ -13,7 +14,11 @@ const formatter = new Intl.DateTimeFormat('en-US',{
 </script>
 
 <div>
-  <span><button onclick={syncRig}>Sync RigStatus</button></span>
+  <span>
+    <button onclick={() => ui_action(btn(UI_Button.QueryRigStatus))}>
+      Sync RigStatus
+    </button>
+  </span>
   <pre>last: {rig.returnMsg}</pre>
   <pre>prev: {rig.returnMsg2}</pre>
 </div>

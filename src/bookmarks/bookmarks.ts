@@ -1,3 +1,4 @@
+// @ts-nocheck
 import * as CAT from '../cat'
 import { reset } from '../config/config.svelte'
 

@@ -1,7 +1,7 @@
 <script lang="ts">
-import { XK852Power } from '../../types';
 import { rig } from '../../state.svelte';
-import { setOpMode } from '../../cat';
+import {ui_action} from '../../cat';
+import {btn, UI_Button} from '../../ui/actions';
 
 let selected = $derived(rig.power);
 
@@ -10,18 +10,18 @@ let selected = $derived(rig.power);
 <select
   bind:value={selected}
   onchange={() => {
-    if (selected !== null) setOpMode(selected);
+    if (selected !== null) ui_action(btn(selected));
     }
   }
 >
   <option value={null} selected disabled hidden>
     Unknown power mode
   </option>
-  <option value={XK852Power.Off} > Off </option>
-  <option value={XK852Power.RxOnly} > Receive Only </option>
-  <option value={XK852Power.Low} > Low Power </option>
-  <option value={XK852Power.Mid} > Medium Power </option>
-  <option value={XK852Power.Full} > Full Power </option>
+  <option value={UI_Button.XK852_Mode_Off} > Off </option>
+  <option value={UI_Button.XK852_Mode_RxOnly} > Receive Only </option>
+  <option value={UI_Button.TX_POWER_Low} > Low Power </option>
+  <option value={UI_Button.TX_POWER_Mid} > Medium Power </option>
+  <option value={UI_Button.TX_POWER_Full} > Full Power </option>
 </select>
 
 <style>

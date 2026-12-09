@@ -3,7 +3,8 @@ import { onMount } from 'svelte';
 import * as DecadeSettings from './DecadeSettings.svelte';
 import DecadeDigit from '../misc/DecadeDigitSplit.svelte';
 import {gui, rig} from '../state.svelte';
-import {setFrequencyRateLimited} from '../cat';
+import {ui_action} from '../cat';
+import {UI_Dial} from '../ui/actions';
 
 const debug = false;
 
@@ -12,7 +13,9 @@ let old = undefined as number | undefined;
 function setFrequency(f: number) : void {
   frequency = f;
   if (!old || old != frequency) {
-    setFrequencyRateLimited(frequency);
+    ui_action(
+      {cmd: UI_Dial.SetFrequencyRateLimit, f: frequency}
+    )
     old = frequency;
   }
 }

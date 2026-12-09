@@ -19,30 +19,42 @@ export const CMD = {
   SendCat: 'SendCat'
 } as const
 
+export type CMD =
+  | { readonly cmd: typeof CMD.StartBootLoader }
+  | { readonly cmd: typeof CMD.Panic }
+  | { readonly cmd: typeof CMD.Test }
+  | { readonly cmd: typeof CMD.Reset }
+  | { readonly cmd: typeof CMD.LED; value: boolean }
+  | { readonly cmd: typeof CMD.LEDBlink; interval: number }
+  | { readonly cmd: typeof CMD.RadioOn; timeout_ms: number }
+  | { readonly cmd: typeof CMD.RadioKeepOn; timeout_ms: number }
+  | { readonly cmd: typeof CMD.RadioOff; }
+  | { readonly cmd: typeof CMD.TxOn; timeout_ms: number }
+  | { readonly cmd: typeof CMD.TxOff }
+  | { readonly cmd: typeof CMD.MorseSpeed; ditlen: number }
+  | { readonly cmd: typeof CMD.MorseSend; txt: string }
+  | { readonly cmd: typeof CMD.MorseAppend; txt: string }
+  | { readonly cmd: typeof CMD.SendCat; bytes: Uint8Array };
+
 const tags = {
-  StartBootLoader: 0,
-  Panic:           1,
-  Test:            2,
-  Reset:           3,
-  LED:             4,
-  LEDBlink:        5,
-  RadioOn:         6,
-  RadioOff:        7,
-  TxOn:            8,
-  TxOff:           9,
-  MorseSpeed:     10,
-  MorseSend:      11,
-  MorseAppend:    12,
-  SendCat:        13,
-  RadioKeepOn:    14,
-} as const;
+  [CMD.StartBootLoader]: 0,
+  [CMD.Panic]:           1,
+  [CMD.Test]:            2,
+  [CMD.Reset]:           3,
+  [CMD.LED]:             4,
+  [CMD.LEDBlink]:        5,
+  [CMD.RadioOn]:         6,
+  [CMD.RadioOff]:        7,
+  [CMD.TxOn]:            8,
+  [CMD.TxOff]:           9,
+  [CMD.MorseSpeed]:     10,
+  [CMD.MorseSend]:      11,
+  [CMD.MorseAppend]:    12,
+  [CMD.SendCat]:        13,
+  [CMD.RadioKeepOn]:    14,
+} as const satisfies Record<CMD["cmd"], number>;
 
-export type Cmd = {
-  readonly cmd: typeof CMD[keyof typeof CMD];
-  [variableData: string]: any;
-};
-
-export function toCBOR(cmd:Cmd):Uint8Array {
+export function toCBOR(cmd:CMD):Uint8Array {
   return encode((e) => {
   const tag = tags[cmd.cmd];
   function two() {

@@ -1,12 +1,14 @@
 <script lang="ts">
 import {showAntennaTuner} from '../state.svelte';
-import {triggerAntennaTuner} from '../cat';
+import {ui_action} from '../../cat';
+import {btn, UI_Button} from '../../ui/actions';
+
 </script>
 
 {#if showAntennaTuner}
 <div>
   <button>
-    onclick={triggerAntennaTuner}
+    onclick={() => ui_action(btn(UI_Button.TriggerAntennaTuner))}
   >
     Start Antenna Tuning
   </button>

@@ -1,12 +1,10 @@
 import * as State from '../state.svelte';
-import {type CmdType} from '../state.svelte';
 import {webRTCClient} from '../state.svelte';
 import GstWebRTCAPI from 'gstwebrtc-api';
 import type {Peer} from 'gstwebrtc-api/types/gstwebrtc-api.js';
 import ConsumerSession from 'gstwebrtc-api/types/consumer-session.js';
 import {type GstWebRTCConfig} from 'gstwebrtc-api/types/config.js';
 import { ConfigVar } from '../config/ConfigVar.svelte';
-import { CMD, toCBOR } from '../rig_to_usb/cmd';
 import {setGuiMode, GuiMode} from '../gui';
 import {processHIDbytes} from '../rig_to_usb/hidraw';
 
@@ -200,7 +198,7 @@ function handleIncomingDataChannel(dataChannel: RTCDataChannel) {
 
 var channel: null | RTCDataChannel = null;
 
-export function cmdToWebRTC(data: Uint8Array): boolean {
+export function sendToWebRTC(data: Uint8Array): boolean {
   if (!channel || channel.readyState !== 'open') {
     console.warn('Cannot send binary: Channel is not open.');
     return false;
@@ -210,16 +208,5 @@ export function cmdToWebRTC(data: Uint8Array): boolean {
 }
 
 export function initCmdChannel() {
-  State.setSendCmdCallback(send_cat);
   setGuiMode(GuiMode.Connected);
 }
-
-
-function send_cat(cmd: CmdType) {
-  const bytes = toCBOR(
-    {
-      cmd: CMD.SendCat,
-      bytes: cmd.xk852serialNative
-    })
-  cmdToWebRTC(bytes);
-};

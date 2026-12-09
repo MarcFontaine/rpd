@@ -1,8 +1,7 @@
 <script lang="ts">
-import {showOnOffButton, rig} from '../state.svelte';
-import { prebuild_cmds } from '../rig_to_usb/cmd';
-import { sendReport } from '../rig_to_usb/hidraw';
-
+import { showOnOffButton, rig } from '../state.svelte';
+import {ui_action} from '../cat';
+import {UI_Button, btn} from '../ui/actions';
 
 </script>
 
@@ -11,7 +10,7 @@ import { sendReport } from '../rig_to_usb/hidraw';
   <button
     onclick={() => {
       rig.keepRadioOn = false;
-      sendReport(prebuild_cmds.radio_off);
+      ui_action(btn(UI_Button.RigPowerOff));
     }}
   >
     Turn the Radio Off
@@ -21,7 +20,7 @@ import { sendReport } from '../rig_to_usb/hidraw';
   <button
     onclick={() => {
       rig.keepRadioOn = true
-      sendReport(prebuild_cmds.radio_on_10s);
+      ui_action(btn(UI_Button.RigPowerOn));
     }}
     >
     Turn the Radio On

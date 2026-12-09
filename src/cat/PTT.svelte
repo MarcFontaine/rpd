@@ -1,7 +1,8 @@
 <script lang="ts">
 import { XK852Power } from '../types';
 import {rig, showPTT, smartPTT} from '../state.svelte';
-import {setTxOff, setTxOn} from '../cat';
+import {ui_action} from '../cat';
+import {btn, UI_Button} from '../ui/actions';
 
 let isSafe = $derived(
    (  rig.power == XK852Power.Low
@@ -13,6 +14,8 @@ let isSafe = $derived(
 
 let isDisabled = $derived( smartPTT.value && !isSafe) ;
 
+function setTxOn() { ui_action(btn(UI_Button.TxOn))}
+function setTxOff() { ui_action(btn(UI_Button.TxOff))}
 </script>
 
 {#if showPTT.value}

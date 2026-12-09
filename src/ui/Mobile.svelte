@@ -13,7 +13,6 @@ import {subroutes} from './routes';
       <span class="icon">📊</span>
       <span class="label">Stats</span>
     </a>
-    
     <a href="#/sim/mobile/settings">
       <span class="icon">⚙️</span>
       <span class="label">Settings</span>
@@ -26,12 +25,12 @@ import {subroutes} from './routes';
   </div>
 </div>
 </div>
-  
+
 <style>
   .mobile-phone {
     width: 393px;
     height: 852px;
-    container-type: inline-size; 
+    container-type: inline-size;
     container-name: mobile-preview;
     background: #000;
     border-radius: 40px;

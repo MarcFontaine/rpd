@@ -3,7 +3,7 @@ import {gotoStartRigToUSB} from '../ui/routes';
 import {pushLog, rig} from '../state.svelte';
 import {setReturnMsg} from '../setXK852Status';
 import {type CmdType} from '../state.svelte';
-import { type Cmd, CMD, toCBOR, deserializeHIDReport, prebuild_cmds } from './cmd';
+import { CMD, toCBOR, deserializeHIDReport, prebuild_cmds } from './cmd';
 import * as State from '../state.svelte';
 
 var device: HIDDevice | null = null;
@@ -117,6 +117,9 @@ export function processHIDbytes(bytes: Uint8Array)
   }
 };
 
+/**
+ * @deprecated
+ */
 function keepOnHandler() {
   if (rig.keepRadioOn) {
     sendReport(prebuild_cmds.radio_keep_on_10s);
@@ -124,6 +127,9 @@ function keepOnHandler() {
   keepOnTask = setTimeout(keepOnHandler, 2000);
 }
 
+/**
+ * @deprecated
+ */
 function send_cat(cmd: CmdType) {
   sendCmd(
     {
@@ -132,7 +138,10 @@ function send_cat(cmd: CmdType) {
     })
 };
 
-export function sendCmd(cmd: Cmd):Boolean {
+/**
+ * @deprecated
+ */
+export function sendCmd(cmd: CMD):Boolean {
   return sendReport(toCBOR(cmd))
 }
 
