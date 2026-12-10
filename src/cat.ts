@@ -102,6 +102,10 @@ function toRigctld(cmd: string): string {
   return arr.join('');
 }
 
-export function ui_action(action: Action) {
-  XK852.ui_action(action);
+export function rigCmd(action: Action) {
+  XK852.rigCmd(action);
+}
+
+export function globalRigCmd(action: Action) {
+  XK852.rigCmd(action);
 }

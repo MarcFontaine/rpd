@@ -2,11 +2,13 @@
 import {rig, mobileMode} from '../../state.svelte';
 import ModeButtons from './ModeButtons.svelte';
 import ModeSelect from './ModeSelect.svelte';
+
+let { rigCmd } = $props();
 </script>
 
 <div class="mode">
 {#if mobileMode.value }
-  <ModeSelect />
+  <ModeSelect {rigCmd}/>
 {:else}
   <details style="display: block;width: 100%;">
     <summary>
@@ -14,7 +16,7 @@ import ModeSelect from './ModeSelect.svelte';
 	 Mode: { rig.mode ? rig.mode : "Unknown Mode"}
       </span>
     </summary>
-    <ModeButtons />
+    <ModeButtons {rigCmd}/>
   </details>
 {/if}
 </div>

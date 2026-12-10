@@ -27,12 +27,12 @@ type EncodeResult<T> = EncodeSuccess<T> | EncodeError;
 // TODO: ratelimiting
 // ToDO: periodic ric sync
 
-export function ui_action(action: Action) {
+export function rigCmd(action: Action) {
   console.log(action);
-  ui_update(action);
+  guiUpdate(action);
   if (action.cmd === UI_Button.QueryRigStatus) {
-    ui_action(btn(UI_Button.XK852_Status1));
-    ui_action(btn(UI_Button.XK852_Status2));
+    rigCmd(btn(UI_Button.XK852_Status1));
+    rigCmd(btn(UI_Button.XK852_Status2));
     return;
   }
   if (rig_to_usb_enable.value) usb(action);
@@ -41,7 +41,7 @@ export function ui_action(action: Action) {
   if (rigctld_enable.value) {return;}
 }
 
-export function ui_update(action: Action) {
+export function guiUpdate(action: Action) {
   switch (action.cmd) {
     case UI_Dial.SetFrequencyRateLimit:
       gui.frequency = {
@@ -65,12 +65,12 @@ export function ui_update(action: Action) {
 }
 
 function usb(action: Action) {
-  const native = toUsb(action);
+  const native = encodeForRigToUsb(action);
   if (native.status === 'success') {
     sendReport(native.data);
     return
   }
-  const serial = toSerial(action)
+  const serial = encodeForSerial(action)
   if (serial.status === 'success') {
     sendReport(
       toCBOR(
@@ -85,12 +85,12 @@ function usb(action: Action) {
 }
 
 function webrtc(action: Action) {
-  const native = toUsb(action);
+  const native = encodeForRigToUsb(action);
   if (native.status === 'success') {
     sendToWebRTC(native.data);
     return
   }
-  const serial = toSerial(action)
+  const serial = encodeForSerial(action)
   if (serial.status === 'success') {
     sendToWebRTC(
       toCBOR(
@@ -104,16 +104,23 @@ function webrtc(action: Action) {
   console.log("webrtc cmd not supported", action);
 }
 
-function toUsb(action: Action): EncodeResult<Uint8Array> {
+function encodeForRigToUsb(action: Action): EncodeResult<Uint8Array> {
   switch (action.cmd) {
     case UI_Button.RigPowerOn:  return success(prebuild_cmds.radio_on_10s)
     case UI_Button.RigPowerOff: return success(prebuild_cmds.radio_off)
+    case UI_Dial.RawSerial:
+      const res = toCBOR(
+	{ cmd: CMD.SendCat,
+	  bytes: action.bytes
+	}
+      );
+      return success(res)
     default:
       return {status: "error"}
   }
 }
 
-function toSerial(action: Action): EncodeResult<Uint8Array> {
+function encodeForSerial(action: Action): EncodeResult<Uint8Array> {
   switch (action.cmd) {
     case UI_Button.TxOn:  return(encodeSerial('*X2'));
     case UI_Button.TxOff: return(encodeSerial('*X1'));
@@ -144,16 +151,19 @@ function toSerial(action: Action): EncodeResult<Uint8Array> {
   }
 }
 
-const encoder = new TextEncoder();
 function encodeSerial(cmd: string): EncodeResult<Uint8Array> {
+  return {status : 'success', data: toXK852Cmd(cmd)};
+}
+
+const encoder = new TextEncoder();
+export function toXK852Cmd(cmd: string): Uint8Array {
   const m = encoder.encode(cmd);
   const msg = new Uint8Array(m.length + 2);
   msg[0] = 10; // begin of message : LF
   msg.set(m, 1);
   msg[m.length + 1] = 13; // end of message : CR
-  return {status : 'success', data:msg};
+  return msg;
 }
-
 
 function setFrequencyCmd(f: number): string {
   let x = Math.round(f / 10);

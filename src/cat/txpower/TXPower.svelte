@@ -3,11 +3,12 @@ import {rig, mobileMode} from '../../state.svelte';
 import TXPowerButtons from './Buttons.svelte';
 import TXPowerSelect from './Select.svelte';
 
+let { rigCmd } = $props();
 </script>
 
 <div class="txpower">
 {#if mobileMode.value }
-  <TXPowerSelect />
+  <TXPowerSelect {rigCmd}/>
 {:else}
   <details style="display: block;width: 100%;">
   <summary>
@@ -15,7 +16,7 @@ import TXPowerSelect from './Select.svelte';
       Transmit Power: { rig.power ? rig.power : "Unknown Power"}
     </span>
   </summary>
-  <TXPowerButtons />
+  <TXPowerButtons {rigCmd}/>
 </details>
 {/if}
 </div>

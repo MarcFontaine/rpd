@@ -1,6 +1,8 @@
 <script lang="ts">
+import {globalRigCmd} from '../cat';
+
 import * as State from '../state.svelte';
-import SendXK852Cmd from '../SendXK852Cmd.svelte';
+import SendXK852Cmd from '../rig/SendXK852Cmd.svelte';
 import RigStatusMessage from './RigStatusMessage.svelte';
 import About from './About.svelte';
 import Config from './Config.svelte';
@@ -21,8 +23,8 @@ const formatter = new Intl.DateTimeFormat('en-US',{
   <About />
 </div>
 <div>
-  <RigStatusMessage />
-  <SendXK852Cmd />
+  <RigStatusMessage rigCmd={globalRigCmd}/>
+  <SendXK852Cmd rigCmd={globalRigCmd}/>
   <EspHome />
   <br>
   Log Messages:

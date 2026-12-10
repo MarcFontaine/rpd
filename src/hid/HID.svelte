@@ -4,7 +4,8 @@ import { ConfigVar } from '../config/ConfigVar.svelte';
 import Option from '../settings/Options.svelte';
 import {buttonConfig} from './ButtonConfig.svelte';
 
-import {ui_action} from '../cat';
+import { globalRigCmd } from '../cat';
+
 import {btn, UI_Button} from '../ui/actions';
 
 export {HIDsettings};
@@ -101,7 +102,7 @@ function handleWheel(prev:HidData , now:HidData) {
 		+ delta(now.axisA, prev.axisA) * speed
 		+ delta(now.axisB, prev.axisB) * speed /10000 * magnetTuningSpeed.value
 	);
-     ui_action(
+     globalRigCmd(
       {cmd: UI_Dial.SetFrequencyRateLimit, f: frequency}
     )
   }

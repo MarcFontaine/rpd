@@ -11,7 +11,7 @@ import WebRTCToggle from '../webrtc/Toggle.svelte';
 import Wheel from '../misc/Wheel.svelte';
 import Test from '../misc/Test.svelte';
 import Reset from '../misc/Reset.svelte';
-import Frequency from '../cat/Frequency.svelte';
+//import Frequency from '../cat/Frequency.svelte';
 import Settings from '../settings/Settings.svelte';
 import Auxiliary from '../aux/Auxiliary.svelte';
 import StartRigToUsb from '../rig_to_usb/Start.svelte';
@@ -45,7 +45,7 @@ export const subroutes = {
 , '/webrtc': WebRTCToggle
 , '/ft8': FT8
 , '/aux': Auxiliary
-, '/frequency': Frequency
+  //, '/frequency': Frequency
 , '/settings': Settings
 , '/test': Test
 , '/r': Row

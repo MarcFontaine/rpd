@@ -1,6 +1,7 @@
 <script lang="ts">
+//TODO OnOff should go into <Cat>
 import { showOnOffButton, rig } from '../state.svelte';
-import {ui_action} from '../cat';
+import {rigCmd} from '../cat';
 import {UI_Button, btn} from '../ui/actions';
 
 </script>
@@ -10,7 +11,7 @@ import {UI_Button, btn} from '../ui/actions';
   <button
     onclick={() => {
       rig.keepRadioOn = false;
-      ui_action(btn(UI_Button.RigPowerOff));
+      rigCmd(btn(UI_Button.RigPowerOff));
     }}
   >
     Turn the Radio Off
@@ -20,7 +21,7 @@ import {UI_Button, btn} from '../ui/actions';
   <button
     onclick={() => {
       rig.keepRadioOn = true
-      ui_action(btn(UI_Button.RigPowerOn));
+      rigCmd(btn(UI_Button.RigPowerOn));
     }}
     >
     Turn the Radio On

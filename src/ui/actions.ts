@@ -33,13 +33,12 @@ export const btn = (cmd: UI_Button): Action => ({ cmd });
 
 export const UI_Dial = {
   SetFrequency: 'SetFrequency',
-  SetFrequencyRateLimit: 'SetFrequencyRateLimit'
+  SetFrequencyRateLimit: 'SetFrequencyRateLimit',
+  RawSerial: 'RawSerial'
 } as const;
-
-type UI_Dial =
-  | { readonly cmd: typeof UI_Dial.SetFrequency; f: number };
 
 export type Action =
   | { readonly cmd: UI_Button }
   | { readonly cmd: typeof UI_Dial.SetFrequency; f: number }
-  | { readonly cmd: typeof UI_Dial.SetFrequencyRateLimit; f: number };
+  | { readonly cmd: typeof UI_Dial.SetFrequencyRateLimit; f: number }
+  | { readonly cmd: typeof UI_Dial.RawSerial; bytes: Uint8Array };

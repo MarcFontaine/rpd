@@ -1,7 +1,7 @@
 <script lang="ts">
-  import {ui_action} from '../../cat';
   import {UI_Button, btn} from '../../ui/actions';
 
+  let { rigCmd } = $props();
   let selected = $derived(rig.mode);
 
 </script>
@@ -9,7 +9,7 @@
 <select
   bind:value={selected}
   onchange={() => {
-    if (selected !== null) ui_action(btn(selected));
+    if (selected !== null) rigCmd(btn(selected));
     }
   }
 >

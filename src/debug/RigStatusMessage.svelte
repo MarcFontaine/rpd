@@ -1,7 +1,8 @@
 <script lang="ts">
 import {rig} from '../state.svelte';
-import {ui_action} from '../cat';
 import {btn, UI_Button} from '../ui/actions';
+
+let { rigCmd } = $props();
 
 const formatter = new Intl.DateTimeFormat('en-US',{
   hourCycle: 'h24',
@@ -15,7 +16,7 @@ const formatter = new Intl.DateTimeFormat('en-US',{
 
 <div>
   <span>
-    <button onclick={() => ui_action(btn(UI_Button.QueryRigStatus))}>
+    <button onclick={() => rigCmd(btn(UI_Button.QueryRigStatus))}>
       Sync RigStatus
     </button>
   </span>

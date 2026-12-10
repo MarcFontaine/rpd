@@ -1,7 +1,7 @@
 <script lang="ts">
 import { rig } from '../../state.svelte';
-import {ui_action} from '../../cat';
 import {btn, UI_Button} from '../../ui/actions';
+let { rigCmd } = $props();
 
 let selected = $derived(rig.power);
 
@@ -10,7 +10,7 @@ let selected = $derived(rig.power);
 <select
   bind:value={selected}
   onchange={() => {
-    if (selected !== null) ui_action(btn(selected));
+    if (selected !== null) rigCmd(btn(selected));
     }
   }
 >
