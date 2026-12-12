@@ -1,6 +1,6 @@
 import {setGuiMode, GuiMode} from '../gui';
 
-import {Action, UI_Button, UI_Dial, btn} from '../ui/actions';
+import {type Action, UI_Button, UI_Dial, btn} from '../ui/actions';
 import { gui, rig_to_usb_enable, webrtc_channel_enable
   , webserial_enable, rigctld_enable } from '../state.svelte';
 import { CMD, prebuild_cmds, toCBOR } from '../rig_to_usb/cmd';
@@ -28,7 +28,6 @@ type EncodeResult<T> = EncodeSuccess<T> | EncodeError;
 // ToDO: periodic ric sync
 
 export function rigCmd(action: Action) {
-  console.log(action);
   guiUpdate(action);
   if (action.cmd === UI_Button.QueryRigStatus) {
     rigCmd(btn(UI_Button.XK852_Status1));

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import {btn, UI_Button} from '../../ui/actions';
+import {btn, UI_Button} from '../../ui/actions';
 
 let { rigCmd } = $props();
 </script>

@@ -21,6 +21,7 @@ export function pushLog(obj: any):void {
   log.objs.push(obj)
 };
 
+//TODO: remove move to cat/Frequency (only use site)
 export const gui = $state(
   { frequency:
     { value: 1500000
@@ -33,11 +34,11 @@ export const gui = $state(
   });
 
 export const rig = $state(
-  { returnMsg: "no Message"
-  , returnMsg2: "no Message"
-  , time: Date.now ()
-  , frequency: 1500000
-  , bfo: 0
+  { returnMsg: null as (string | null)
+  , returnMsg2: null as (string | null)
+  , time: null as (number | null)
+  , frequency: null as (number | null)
+  , bfo: null as (number | null)
   , power: null as (Type.XK852Power | null)
   , mode: null as (Type.XK852Mode | null)
   , cm_error: false

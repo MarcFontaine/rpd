@@ -1,8 +1,9 @@
 <script lang="ts">
   import {UI_Button, btn} from '../../ui/actions';
 
-  let { rigCmd } = $props();
-  let selected = $derived(rig.mode);
+  let { rigCmd, currentMode } = $props();
+ // Does not work !! currentMode is an export enum XK852Mode from types.ts
+  let selected = $derived(currentMode);
 
 </script>
 

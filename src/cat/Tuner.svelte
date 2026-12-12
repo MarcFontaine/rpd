@@ -1,14 +1,14 @@
 <script lang="ts">
 import {showAntennaTuner} from '../state.svelte';
-import {ui_action} from '../../cat';
 import {btn, UI_Button} from '../../ui/actions';
 
+let { rigCmd } = $props();
 </script>
 
 {#if showAntennaTuner}
 <div>
   <button>
-    onclick={() => ui_action(btn(UI_Button.TriggerAntennaTuner))}
+    onclick={() => rigCmd(btn(UI_Button.TriggerAntennaTuner))}
   >
     Start Antenna Tuning
   </button>

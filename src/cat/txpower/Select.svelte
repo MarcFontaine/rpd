@@ -1,9 +1,11 @@
 <script lang="ts">
-import { rig } from '../../state.svelte';
 import {btn, UI_Button} from '../../ui/actions';
-let { rigCmd } = $props();
+let { rigCmd, currentPower } = $props();
 
-let selected = $derived(rig.power);
+// Does not work
+//let selected = $derived(currentPower);
+
+let selected = $derived(null);
 
 </script>
 

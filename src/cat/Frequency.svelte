@@ -63,9 +63,9 @@ let isConfirmed = $derived.by(() => {
     isConfirmed = { isConfirmed }
     gap = { DecadeSettings.buttonSplit.value }
     width = "14%"
+    char = {null}
   />
 {/snippet}
-<div
 <div
   class="decade"
 >
@@ -95,7 +95,7 @@ let isConfirmed = $derived.by(() => {
 <div>
   {frequency}
   <br>
-  {rig.frequnecy}
+  {rig.frequency}
 </div>
 {/if}
 

@@ -1,14 +1,13 @@
 <script lang="ts">
 import { XK852Power } from '../types';
-import {rig, showPTT, smartPTT} from '../state.svelte';
 import {btn, UI_Button} from '../ui/actions';
 
-let { rigCmd } = $props();
+let { rigCmd, currentPower, showPTT, smartPTT } = $props();
 
 let isSafe = $derived(
-   (  rig.power == XK852Power.Low
-   || rig.power == XK852Power.Mid
-   || rig.power == XK852Power.Full
+   (  currentPower == XK852Power.Low
+   || currentPower == XK852Power.Mid
+   || currentPower == XK852Power.Full
    )
 //  && isAmateurBand(rig.Frequency)
 );

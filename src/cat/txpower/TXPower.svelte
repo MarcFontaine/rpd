@@ -1,19 +1,18 @@
 <script lang="ts">
-import {rig, mobileMode} from '../../state.svelte';
 import TXPowerButtons from './Buttons.svelte';
 import TXPowerSelect from './Select.svelte';
 
-let { rigCmd } = $props();
+let { rigCmd, currentPower, mobileMode } = $props();
 </script>
 
 <div class="txpower">
 {#if mobileMode.value }
-  <TXPowerSelect {rigCmd}/>
+  <TXPowerSelect {rigCmd} {currentPower}/>
 {:else}
   <details style="display: block;width: 100%;">
   <summary>
     <span style="font-size:1em;">
-      Transmit Power: { rig.power ? rig.power : "Unknown Power"}
+      Transmit Power: { currentPower ? currentPower : "Unknown Power"}
     </span>
   </summary>
   <TXPowerButtons {rigCmd}/>

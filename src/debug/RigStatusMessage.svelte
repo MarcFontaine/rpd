@@ -20,6 +20,6 @@ const formatter = new Intl.DateTimeFormat('en-US',{
       Sync RigStatus
     </button>
   </span>
-  <pre>last: {rig.returnMsg}</pre>
-  <pre>prev: {rig.returnMsg2}</pre>
+  <pre>last: {rig.returnMsg ? rig.returnMsg : "not available"}</pre>
+  <pre>prev: {rig.returnMsg2 ? rig.returnMsg2 : "not available"}</pre>
 </div>

@@ -1,7 +1,7 @@
 import {sendCmdCallback, demoMode, rigSyncInterval} from './state.svelte';
 import {type CmdType} from './state.svelte';
 import {setReturnMsg} from './setXK852Status';
-import {Action} from './ui/actions';
+import {type Action} from './ui/actions';
 import * as XK852 from './rig/xk852';
 
 const encoder = new TextEncoder();
