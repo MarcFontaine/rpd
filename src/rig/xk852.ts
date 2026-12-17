@@ -6,6 +6,7 @@ import { gui, rig_to_usb_enable, webrtc_channel_enable
 import { CMD, prebuild_cmds, toCBOR } from '../rig_to_usb/cmd';
 import { sendReport } from '../rig_to_usb/hidraw';
 import { sendToWebRTC } from '../webrtc/webrtc';
+import { sendSerial } from '../serial';
 
 type EncodeSuccess<T> = {
   status: "success";
@@ -22,9 +23,8 @@ type EncodeError = {
 
 type EncodeResult<T> = EncodeSuccess<T> | EncodeError;
 
-// TODO: actions that are groups of atomic actions
-// eg query XK852 status
-// TODO: ratelimiting
+// TODO: actions that are groups of atomic actions eg query XK852 status
+// TODO: rate limiting
 // ToDO: periodic ric sync
 
 export function rigCmd(action: Action) {
@@ -36,10 +36,11 @@ export function rigCmd(action: Action) {
   }
   if (rig_to_usb_enable.value) usb(action);
   if (webrtc_channel_enable.value) webrtc(action);
-  if (webserial_enable.value) {return;}
+  if (webserial_enable.value) webserial(action);
   if (rigctld_enable.value) {return;}
 }
 
+// Needed by frequency ui for fast updates
 export function guiUpdate(action: Action) {
   switch (action.cmd) {
     case UI_Dial.SetFrequencyRateLimit:
@@ -102,6 +103,17 @@ function webrtc(action: Action) {
   }
   console.log("webrtc cmd not supported", action);
 }
+
+function webserial(action: Action) {
+  //TODO: Rig on/off via control lines
+  const serial = encodeForSerial(action)
+  if (serial.status === 'success') {
+    sendSerial(serial.data);
+    return;
+  }
+  console.log("serial cmd not supported", action);
+}
+
 
 function encodeForRigToUsb(action: Action): EncodeResult<Uint8Array> {
   switch (action.cmd) {

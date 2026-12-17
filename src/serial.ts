@@ -19,8 +19,7 @@ import {
 } from 'web-serial-polyfill';
 
 import {setGuiMode, GuiMode} from './gui';
-import * as State from './state.svelte';
-import {type CmdType} from './state.svelte';
+//import * as State from './state.svelte';
 import {pushError, pushLog} from './state.svelte';
 import {setReturnMsg} from './setXK852Status';
 
@@ -89,7 +88,6 @@ function serialError(msg: string, callback?: () => void): void {
 function markDisconnected(): void {
   serialError('Device disconnected');
   port = undefined;
-  State.setSendCmdCallback(undefined);
 }
 
 class LineBreakTransformer {
@@ -138,7 +136,6 @@ export async function connectToPort(): Promise<void> {
       , msg: 'Connected'
       });
     setGuiMode(GuiMode.Connected);
-    State.setSendCmdCallback(sendSerialReadReply());
   } catch (e) {
     if (e instanceof Error) {
       serialError(`Open Port: Error: ${e.message}`);
@@ -228,23 +225,7 @@ export async function disconnectFromPort(): Promise<void> {
  * Send Data to the serial port
  * @param {Uint8Array} data the command to send
 */
-function sendSerialReadReply() {
-  let readTask: ReturnType<typeof setTimeout>
-  return (
-    (cmd: CmdType) => {
-      if (readTask) clearTimeout(readTask);
-
-      sendSerial(cmd.xk852serialNative);
-//      readTask = setTimeout(readSerial, cmd.timeout); TODO: schedule some timeout
-    }
-  )
-};
-
-/**
- * Send Data to the serial port
- * @param {Uint8Array} data the command to send
-*/
-function sendSerial(bytes: Uint8Array) {
+export function sendSerial(bytes: Uint8Array) {
   if (port?.writable == null) {
     console.warn(`unable to find writable port`);
     return;
