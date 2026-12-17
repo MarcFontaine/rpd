@@ -6,6 +6,7 @@ export const CMD = {
   Panic: 'Panic',
   Test:  'Test',
   Reset: 'Reset',
+  StopMCU: 'StopMCU',
   LED: 'LED',
   LEDBlink: 'LEDBlink',
   RadioOn: 'RadioOn',
@@ -24,6 +25,7 @@ export type CMD =
   | { readonly cmd: typeof CMD.Panic }
   | { readonly cmd: typeof CMD.Test }
   | { readonly cmd: typeof CMD.Reset }
+  | { readonly cmd: typeof CMD.StopMCU }
   | { readonly cmd: typeof CMD.LED; value: boolean }
   | { readonly cmd: typeof CMD.LEDBlink; interval: number }
   | { readonly cmd: typeof CMD.RadioOn; timeout_ms: number }
@@ -52,6 +54,7 @@ const tags = {
   [CMD.MorseAppend]:    12,
   [CMD.SendCat]:        13,
   [CMD.RadioKeepOn]:    14,
+  [CMD.StopMCU]:        15,
 } as const satisfies Record<CMD["cmd"], number>;
 
 export function toCBOR(cmd:CMD):Uint8Array {
@@ -118,6 +121,7 @@ export const prebuild_cmds = {
   panic: toCBOR({cmd: CMD.Panic}),
   test: toCBOR({cmd: CMD.Test}),
   reset: toCBOR({cmd: CMD.Reset}),
+  stop_mcu: toCBOR({cmd: CMD.StopMCU}),
   led_on: toCBOR({cmd: CMD.LED, value: true}),
   led_off: toCBOR({cmd: CMD.LED, value: false}),
   led_blink_1s: toCBOR({cmd: CMD.LEDBlink, interval: 1000}),

@@ -63,4 +63,19 @@ let radioOnTimeOut = $state(3600);
     </button>
     Timeout: <input type="number" min="10" max="36000" bind:value={radioOnTimeOut} /> Seconds
   </div>
+<div>
+  All prebuild CMDs
+  <br>
+  <ul>
+  {#each Object.entries(prebuild_cmds) as [name, cmd] (name)}
+    <li>
+      <button
+	onclick={() => {sendReport(cmd);}}
+	>
+      {name}
+      </button>
+    </li>
+  {/each}
+</ul>
+</div>
 </div>

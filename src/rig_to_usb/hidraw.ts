@@ -146,12 +146,17 @@ export function sendCmd(cmd: CMD):Boolean {
 }
 
 export function sendReport(bytes: Uint8Array):Boolean {
-  device!.sendReport(REPORT_ID, bytes)
-    .then(() => { return true;} )
-  .catch((error) => {
-    console.error("HID sendReport failed:", error);
-    device = null;
-    return false;
-  });
-  return true;
+  if (device) {
+    device.sendReport(REPORT_ID, bytes)
+      .then(() => { return true;} )
+    .catch((error) => {
+      console.error("HID sendReport failed:", error);
+      device = null;
+      return false;
+    });
+  }
+  else {
+    console.error("HID sendReport: device = null");
+  }
+  return false;
 }
