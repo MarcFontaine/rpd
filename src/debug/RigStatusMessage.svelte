@@ -1,6 +1,6 @@
 <script lang="ts">
 import {rig} from '../state.svelte';
-import {btn, UI_Button} from '../ui/actions';
+import {btn, UI_Button} from '../ui/action';
 
 let { rigCmd } = $props();
 

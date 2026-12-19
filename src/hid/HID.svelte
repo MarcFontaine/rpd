@@ -6,7 +6,7 @@ import {buttonConfig} from './ButtonConfig.svelte';
 
 import { globalRigCmd } from '../cat';
 
-import {btn, UI_Button} from '../ui/actions';
+import {btn, UI_Button} from '../ui/action';
 
 export {HIDsettings};
 

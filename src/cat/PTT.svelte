@@ -1,6 +1,6 @@
 <script lang="ts">
 import { XK852Power } from '../types';
-import {btn, UI_Button} from '../ui/actions';
+import {btn, UI_Button} from '../ui/action';
 
 let { rigCmd, currentPower, showPTT, smartPTT } = $props();
 

@@ -2,7 +2,7 @@
 //TODO OnOff should go into <Cat>
 import { showOnOffButton, rig } from '../state.svelte';
 import {rigCmd} from '../cat';
-import {UI_Button, btn} from '../ui/actions';
+import {UI_Button, btn} from '../ui/action';
 
 </script>
 

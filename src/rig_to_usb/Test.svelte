@@ -1,9 +1,17 @@
 <script lang="ts">
 import { toXK852Cmd } from '../cat';
 import { type Cmd, CMD, prebuild_cmds, toCBOR } from './cmd';
-import { isConnected, sendCmd, sendReport } from './hidraw';
+import { rigCmd } from '../rig/xk852';
+import { UI_Dial } from '../ui/action';
 
 let radioOnTimeOut = $state(3600);
+
+function sendRawHID(bytes: Uint8Array) {
+  rigCmd({
+    cmd: UI_Dial.RawHID,
+    bytes: bytes
+  });
+}
 
 </script>
 <div>
@@ -13,28 +21,28 @@ let radioOnTimeOut = $state(3600);
 <div>
   <div>
     <button
-      onclick={() => {sendReport(prebuild_cmds.led_on);}}
+      onclick={() => {sendRawHID(prebuild_cmds.led_on);}}
     >
     LED ON
     </button>
     <button
-      onclick={() => {sendReport(prebuild_cmds.led_off);}}
+      onclick={() => {sendRawHID(prebuild_cmds.led_off);}}
     >
     LED OFF
     </button>
     <button
-      onclick={() => {sendReport(prebuild_cmds.led_blink_1s);}}
+      onclick={() => {sendRawHID(prebuild_cmds.led_blink_1s);}}
     >
     LED Blink
     </button>
   </div>
   <div>
   <button
-    onclick={() => { sendCmd(
+    onclick={() => { sendRawHID(toCBor(
       {
         cmd: CMD.SendCat,
 	bytes: toXK852Cmd("*O1")
-      })
+      }))
     }
     }
   >
@@ -42,20 +50,16 @@ let radioOnTimeOut = $state(3600);
   </button>
   </div>
   <button
-      onclick={() => { sendCmd(
-      {
-	  cmd: CMD.RadioOff
-      })
-      }}
+      onclick={() => { sendRawHID(prebuild_cmds.radio_off);}}
     >
       Radio Off
     </button>
     <button
-      onclick={() => { sendCmd(
+      onclick={() => { sendRawHID(toCBor(
 	{
 	  cmd: CMD.RadioOn,
 	  timeout_ms: radioOnTimeOut * 1000
-	})
+	}))
       }
       }
     >
@@ -70,7 +74,7 @@ let radioOnTimeOut = $state(3600);
   {#each Object.entries(prebuild_cmds) as [name, cmd] (name)}
     <li>
       <button
-	onclick={() => {sendReport(cmd);}}
+	onclick={() => {sendRawHID(cmd);}}
 	>
       {name}
       </button>

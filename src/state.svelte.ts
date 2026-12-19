@@ -81,18 +81,19 @@ export type ProducerState = {
   , hasRemoteControl: Boolean
 };
 
+export const espHomeEvent = $state(
+  { data: ""
+  , powerForward: 0
+  , powerReverse: 0
+  });
+
+//TODO: remove
 export type CmdType =
   { xk852String: string  // string without line breaks
   , xk852serialNative: Uint8Array
   , rigctld: string
   , timeout: number
   };
-
-export const espHomeEvent = $state(
-  { data: ""
-  , powerForward: 0
-  , powerReverse: 0
-  });
 
 export function sendCmdCallbackError(_cmd: any) {
   pushError(

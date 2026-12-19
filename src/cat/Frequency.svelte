@@ -3,7 +3,7 @@ import { onMount } from 'svelte';
 import * as DecadeSettings from './DecadeSettings.svelte';
 import DecadeDigit from '../misc/DecadeDigitSplit.svelte';
 import {gui, rig} from '../state.svelte';
-import {UI_Dial} from '../ui/actions';
+import {UI_Dial} from '../ui/action';
 
 let { rigCmd } = $props();
 

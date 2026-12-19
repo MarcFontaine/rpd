@@ -1,27 +1,30 @@
 import {setGuiMode, GuiMode} from '../gui';
 
-import {type Action, UI_Button, UI_Dial, btn} from '../ui/actions';
+import {type Action, UI_Button, UI_Dial, btn} from '../ui/action';
 import { gui, rig_to_usb_enable, webrtc_channel_enable
   , webserial_enable, rigctld_enable } from '../state.svelte';
+import { rig } from '../state.svelte';
 import { CMD, prebuild_cmds, toCBOR } from '../rig_to_usb/cmd';
 import { sendReport } from '../rig_to_usb/hidraw';
 import { sendToWebRTC } from '../webrtc/webrtc';
 import { sendSerial } from '../serial';
 
-type EncodeSuccess<T> = {
-  status: "success";
-  data: T;
-};
+export function init() {
+  keepOnTask = setTimeout(keepOnHandler, 2000);
+}
 
-function success<T>(data: T):EncodeSuccess<T> {
-  return {status: "success", data: data};
-};
+// @ts-ignore
+let keepOnTask: ReturnType<typeof setTimeout>;
 
-type EncodeError = {
-  status: "error";
-};
-
-type EncodeResult<T> = EncodeSuccess<T> | EncodeError;
+function keepOnHandler() {
+  if ( (webrtc_channel_enable || rig_to_usb_enable) && rig.keepRadioOn) {
+    rigCmd({
+      cmd: UI_Dial.RawHID,
+      bytes: prebuild_cmds.radio_keep_on_10s
+    })
+  };
+  keepOnTask = setTimeout(keepOnHandler, 2000);
+}
 
 // TODO: actions that are groups of atomic actions eg query XK852 status
 // TODO: rate limiting
@@ -117,15 +120,17 @@ function webserial(action: Action) {
 
 function encodeForRigToUsb(action: Action): EncodeResult<Uint8Array> {
   switch (action.cmd) {
-    case UI_Button.RigPowerOn:  return success(prebuild_cmds.radio_on_10s)
-    case UI_Button.RigPowerOff: return success(prebuild_cmds.radio_off)
+    case UI_Dial.RawHID:
+      return success(action.bytes)
+    case UI_Button.RigPowerOn:
+      return success(prebuild_cmds.radio_on_10s)
+    case UI_Button.RigPowerOff:
+      return success(prebuild_cmds.radio_off)
     case UI_Dial.RawSerial:
-      const res = toCBOR(
+      return success(toCBOR(
 	{ cmd: CMD.SendCat,
 	  bytes: action.bytes
-	}
-      );
-      return success(res)
+	}))
     default:
       return {status: "error"}
   }
@@ -184,3 +189,18 @@ function setFrequencyCmd(f: number): string {
   const cmd = `*F${fstring}`;
   return cmd;
 }
+
+type EncodeSuccess<T> = {
+  status: "success";
+  data: T;
+};
+
+function success<T>(data: T):EncodeSuccess<T> {
+  return {status: "success", data: data};
+};
+
+type EncodeError = {
+  status: "error";
+};
+
+type EncodeResult<T> = EncodeSuccess<T> | EncodeError;

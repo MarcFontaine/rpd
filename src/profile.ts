@@ -11,8 +11,10 @@ import { webRTC, webRTCClient, webRTCCapture,
 import { espSwrMeterEnable, espSwrMeterUrl } from './level/level-settings';
 import * as HamLink from './hamlink/hamlink';
 import { initRigToUsb } from './rig_to_usb/hidraw';
+import { init } from './rig/xk852';
 
 export async function initProfile() {
+  init();
   if (espSwrMeterEnable.value) {
     EspHome.connect(espSwrMeterUrl.value);
   };

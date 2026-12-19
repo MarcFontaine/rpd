@@ -1,5 +1,5 @@
 <script lang="ts">
-import { UI_Dial } from '../ui/actions';
+import { UI_Dial } from '../ui/action';
 import { toXK852Cmd } from './xk852';
 
 let { rigCmd } = $props();
