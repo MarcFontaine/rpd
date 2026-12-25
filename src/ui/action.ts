@@ -44,3 +44,7 @@ export type Action =
   | { readonly cmd: typeof UI_Dial.SetFrequencyRateLimit; f: number }
   | { readonly cmd: typeof UI_Dial.RawSerial; bytes: Uint8Array }
   | { readonly cmd: typeof UI_Dial.RawHID; bytes: Uint8Array };
+
+export function setFrequency(f:number): Action {
+  return {cmd: UI_Dial.SetFrequency, f: f};
+}

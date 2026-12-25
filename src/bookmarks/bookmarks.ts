@@ -1,5 +1,6 @@
-// @ts-nocheck
-import * as CAT from '../cat'
+import {rigCmd} from '../cat';
+import {toXK852Cmd} from '../rig/xk852';
+import {UI_Button, UI_Dial, btn, setFrequency } from '../ui/action';
 import { reset } from '../config/config.svelte'
 
 type Action = (() => any) | null
@@ -50,7 +51,7 @@ function frequencyOptions(v:string):{ label: string; action: () => any; }
   if (guess)
     return(
       { label: guess.s
-      , action: ()=> {if (guess.f) CAT.setFrequency(guess.f)}
+	, action: ()=> {if (guess.f) rigCmd(setFrequency(guess.f))}
       })
    else return(
       { label: 'Magic'
@@ -84,8 +85,8 @@ function ft8_frequency(f:number) {
   return new Bookmark (
       `FT8 at ${f} kHz`
     , () => {
-        CAT.setFrequency(f*1000);
-	CAT.set_MODE_USB();
+    rigCmd(setFrequency(f*1000));
+    rigCmd(btn(UI_Button.MODE_USB));
     })
 }
 
@@ -113,23 +114,23 @@ function mode(m:string, action:Action) {
 }
 
 const mode_bookmarks =
-  [ mode('CW',  () => CAT.set_MODE_CW()  )
-  , mode('LSB', () => CAT.set_MODE_LSB() )
-  , mode('USB', () => CAT.set_MODE_USB() )
-  , mode('AM',  () => CAT.set_MODE_AME() )
+  [ mode('CW',  () => rigCmd(btn(UI_Button.MODE_CW)) )
+  , mode('LSB', () => rigCmd(btn(UI_Button.MODE_LSB)) )
+  , mode('USB', () => rigCmd(btn(UI_Button.MODE_USB)) )
+  , mode('AM',  () => rigCmd(btn(UI_Button.MODE_AME)) )
   ];
 
 const xk852Power =
-  [ new Bookmark('TX Power: OFF',  () => CAT.set_OP_MODE_RX() )
-  , new Bookmark('TX Power: 10%', () => CAT.set_OP_MODE_TX_LOW() )
-  , new Bookmark('TX Power: 50%', () => CAT.set_OP_MODE_TX_MID() )
-  , new Bookmark('TX Power: 100%',() => CAT.set_OP_MODE_TX_FULL() )
+  [ new Bookmark('TX Power: OFF', () => rigCmd(btn(UI_Button.XK852_Mode_RxOnly)) )
+    , new Bookmark('TX Power: 10%', () => rigCmd(btn(UI_Button.TX_POWER_Low)) )
+    , new Bookmark('TX Power: 50%', () => rigCmd(btn(UI_Button.TX_POWER_Mid)) )
+    , new Bookmark('TX Power: 100%',() => rigCmd(btn(UI_Button.TX_POWER_Full)) )
   ]
 
 function xk852ExtraCmd(cmd:string, description:string) {
   return new Bookmark (
       `XK852 Command: ${cmd} : ${description}`
-    , () => { CAT.sendCmd(CAT.toCmd(cmd)) }
+    , () => { rigCmd({cmd: UI_Dial.RawSerial, bytes: toXK852Cmd(cmd)}); }
     )
 }
 
@@ -152,32 +153,32 @@ export const am_broadcast = [
   new Bookmark (
       `CHN 1 Chinese National Radio AM Broadcast at 6140kHz`
     , () => {
-        CAT.setFrequency(6140000);
-	CAT.set_MODE_AME();
+    rigCmd(setFrequency(6140000));
+    rigCmd(btn(UI_Button.MODE_AME));
     }),
   new Bookmark (
       `CHN 6 Chinese National Radio AM Broadcast at 6160kHz`
     , () => {
-        CAT.setFrequency(6160000);
-	CAT.set_MODE_AME();
+    rigCmd(setFrequency(6160000));
+    rigCmd(btn(UI_Button.MODE_AME));
     }),
   new Bookmark (
       `ROU Romania Int. AM Broadcast at 1.1880kHz`
     , () => {
-        CAT.setFrequency(11880000);
-	CAT.set_MODE_AME();
+    rigCmd(setFrequency(11880000));
+    rigCmd(btn(UI_Button.MODE_AME));
     }),
   new Bookmark (
       `CHN Chinese National Radio AM Broadcast at 11.910kHz`
     , () => {
-        CAT.setFrequency(11910000);
-	CAT.set_MODE_AME();
+    rigCmd(setFrequency(11910000));
+    rigCmd(btn(UI_Button.MODE_AME));
     }),
   new Bookmark (
       `KRE NORTH Korea Radio AM Broadcast at 13.760kHz`
     , () => {
-        CAT.setFrequency(13760000);
-	CAT.set_MODE_AME();
+    rigCmd(setFrequency(13760000));
+    rigCmd(btn(UI_Button.MODE_AME));
     })
 
 ]
