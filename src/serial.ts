@@ -3,7 +3,8 @@ import {pushError, pushLog} from './state.svelte';
 import {setReturnMsg} from './setXK852Status';
 
 let port: SerialPort | undefined;
-let reader: ReadableStreamDefaultReader;
+
+const abortController = new AbortController();
 
 export const urlParams = new URLSearchParams(window.location.search);
 const bufferSize = 8 * 1024; // 8kB
@@ -30,25 +31,37 @@ function markDisconnected(): void {
   port = undefined;
 }
 
-class LineBreakTransformer {
-  container: string;
-  constructor() {
-    this.container = '';
-  }
-  transform(chunk:string, controller:any) {
-    this.container += chunk;
-    const lines = this.container.split('\r');
-    this.container = lines.pop() || '';
-    //    lines.forEach( l => controller.enqueue(l));
-    lines.forEach( l => controller.enqueue(l + '\r'));
+class LineBreakTransformer implements Transformer<Uint8Array, Uint8Array> {
+  private buffer = new Uint8Array(0);
+  private readonly CR = 13;
+
+  transform(chunk: Uint8Array, controller: TransformStreamDefaultController<Uint8Array>) {
+    const combined = new Uint8Array(this.buffer.length + chunk.length);
+    combined.set(this.buffer);
+    combined.set(chunk, this.buffer.length);
+
+    let start = 0;
+    let crIndex: number;
+
+    while ((crIndex = combined.indexOf(this.CR, start)) !== -1) {
+      controller.enqueue(combined.slice(start, crIndex + 1));
+      start = crIndex + 1;
+    }
+
+    this.buffer = combined.slice(start);
   }
 
-  flush(controller:any) {
-    controller.enqueue(this.container);
+  flush(controller: TransformStreamDefaultController<Uint8Array>) {
+    if (this.buffer.length > 0) {
+      controller.enqueue(this.buffer);
+      this.buffer = new Uint8Array(0);
+    }
   }
 }
 
+
 export async function connectToPort(myPort: SerialPort ): Promise<void> {
+  const decoder = new TextDecoder();
   port = myPort;
   if (!port) {
     return;
@@ -80,54 +93,42 @@ export async function connectToPort(myPort: SerialPort ): Promise<void> {
     markDisconnected();
     return;
   }
+
   // See: https://wicg.github.io/serial/#dom-serialport-readable
   // There two kinds of error here:
   // Recoverable errors (for example parity errors)
   // and non-recoverable errors
+
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   while (port && port.readable) {
     try {
-      reader = port.readable.pipeThrough(new TextDecoderStream())
-              .pipeThrough(new TransformStream(new LineBreakTransformer()))
-              .getReader();
-      for (;;) {
-        const {value, done} = await reader.read();
-        if (done) {
-          break;
-        }
-        setReturnMsg(value);
+      reader = port.readable
+	.pipeThrough(new TransformStream(new LineBreakTransformer()),
+	{ signal: abortController.signal })
+	.getReader();
+
+      while (true) {
+	const { value, done } = await reader.read();
+	if (done) break;
+	//	console.log('read bytes:', value);
+        const line = decoder.decode(value);
         pushLog(
           { src: 'serial-read'
-          , date: new Date()
-          , msg: value
-	  , data: (new TextEncoder()).encode(value)
+            , date: new Date()
+            , msg: line
+            , data: value
           });
+	setReturnMsg(line);
       }
-    } catch (e) {
-      await new Promise<void>((_resolve) => {
-         if (e instanceof Error) {
-           serialError(`Read: Error: ${e.message}`);
-        }
-      });
+    } catch (error) {
+      if (!abortController.signal.aborted) {
+	console.error('Serial read error', error);
+      }
     } finally {
-       if (reader) {
-         reader.releaseLock();
-      }
-     }
-   }
-
-   if (port) {
-     try {
-       await port.close();
-     } catch (e) {
-       console.error(e);
-       if (e instanceof Error) {
-         serialError(`Port Close: Error: ${e.message}`);
-       }
-     }
-     setGuiMode(GuiMode.SomeError);
-     markDisconnected();
-     };
-};
+      reader?.releaseLock();
+    }
+  }
+}
 
 /**
  * Closes the currently active connection.
@@ -138,9 +139,7 @@ export async function disconnectFromPort(): Promise<void> {
   const localPort = port;
   port = undefined;
 
-  if (reader) {
-    await reader.cancel();
-  }
+  abortController.abort();
 
   if (localPort) {
     try {

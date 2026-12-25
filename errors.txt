@@ -52,3 +52,19 @@ Web Worker ist ein separates Skript, das in einem eigenen Hintergrund-Thread lä
 Das ist für deine App die Lebensversicherung gegen den Tab-Freeze, denn:Ein
 Web Worker ist ein separates Skript, das in einem eigenen Hintergrund-Thread läuft, völlig losgelöst vom Haupt-Thread (UI-Thread) deiner Webseite.
 Das ist für deine App die Lebensversicherung gegen den Tab-Freeze, denn:
+
+
+Serieller linebreaktransformer:
+Wenn mann sehr schnell von hohen fequenzen und unten tuned
+(Decade auf der 10000KHz Stelle nach unten tunen)
+Rattern die relais im xk852
+Er sended dann abgebrochene reports !
+(reports die mit /n Beginnen aber nicht zuende  geschrieben werden)
+
+*F
+*F0
+*
+*
+*F0500000K
+*F0300000K  
+*F0200000K  I2B   J0G0N0V0Z1H1S1
