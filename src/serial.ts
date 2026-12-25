@@ -1,71 +1,12 @@
-/**
- * Copyright 2019 Google LLC
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
-import {
-  SerialPort as SerialPortPolyfill,
-} from 'web-serial-polyfill';
-
 import {setGuiMode, GuiMode} from './gui';
-//import * as State from './state.svelte';
 import {pushError, pushLog} from './state.svelte';
 import {setReturnMsg} from './setXK852Status';
 
-/**
- * Elements of the port selection dropdown extend HTMLOptionElement so that
- * they can reference the SerialPort they represent.
- */
-export declare class PortOption extends HTMLOptionElement {
-  port: SerialPort | SerialPortPolyfill;
-}
-
-export let portSelector: HTMLSelectElement;
-
-export let portCounter = 1;
-export let port: SerialPort | SerialPortPolyfill | undefined;
-export let reader: ReadableStreamDefaultReader;
+let port: SerialPort | undefined;
+let reader: ReadableStreamDefaultReader;
 
 export const urlParams = new URLSearchParams(window.location.search);
 const bufferSize = 8 * 1024; // 8kB
-
-/**
- * Adds the given port to the selection dropdown.
- *
- * @param {SerialPort} port the port to add
- * @return {PortOption}
- */
-function addNewPort(port: SerialPort | SerialPortPolyfill): PortOption {
-  const portOption = document.createElement('option') as PortOption;
-  portOption.textContent = `Port ${portCounter++}`;
-  portOption.port = port;
-  return portOption;
-}
-
-
-/**
- * Sets |port| to the currently selected port. If none is selected then the
- * user is prompted for one.
- */
-async function getSelectedPort(): Promise<void> {
-    try {
-      const serial = navigator.serial;
-      port = await serial.requestPort({});
-    } catch (e) {
-      return;
-    }
-}
 
 /**
  * Show serial input and diagnostics.
@@ -73,13 +14,12 @@ async function getSelectedPort(): Promise<void> {
  * @param {void} callback
  * Optional callback that fires when the data was processed.
 */
-function serialError(msg: string, callback?: () => void): void {
+function serialError(msg: string): void {
   pushError(
     { src: 'serial-error'
     , date: new Date()
     , msg: msg
     });
-  if (callback) callback();
 }
 
 /**
@@ -108,16 +48,12 @@ class LineBreakTransformer {
   }
 }
 
-/**
- * Initiates a connection to the selected port.
- */
-export async function connectToPort(): Promise<void> {
-  await getSelectedPort();
+export async function connectToPort(myPort: SerialPort ): Promise<void> {
+  port = myPort;
   if (!port) {
     return;
   }
   // TODO: https://wicg.github.io/serial/#setsignals-method
-  // TODO: Test with plain old serial adapter not with microham
   const options = {
     baudRate: 9600,
     dataBits: 7 as 7,
@@ -167,9 +103,9 @@ export async function connectToPort(): Promise<void> {
           });
       }
     } catch (e) {
-      await new Promise<void>((resolve) => {
+      await new Promise<void>((_resolve) => {
          if (e instanceof Error) {
-           serialError(`Read: Error: ${e.message}`, resolve);
+           serialError(`Read: Error: ${e.message}`);
         }
       });
     } finally {
@@ -243,17 +179,8 @@ export function sendSerial(bytes: Uint8Array) {
 }
 
 export async function initWebSerial() {
-
-  const serial = navigator.serial;
-  const ports: (SerialPort | SerialPortPolyfill)[] = await serial.getPorts();
-  ports.forEach((port) => addNewPort(port));
-
-  navigator.serial.addEventListener('connect', (event) => {
-    // const portOption = addNewPort(event.target as SerialPort);
-    addNewPort(event.target as SerialPort);
-    // portOption.selected = true;
-    connectToPort();
-  });
+  const port = await navigator.serial.requestPort();
+  connectToPort(port);
 }
 
 export function isConnected() {

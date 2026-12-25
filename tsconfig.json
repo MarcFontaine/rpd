@@ -9,7 +9,7 @@
     "moduleResolution": "bundler",
     "strict": true,
     "noImplicitAny": true,
-    "strictNullChecks": true,  
+    "strictNullChecks": true,
     "sourceMap": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
@@ -23,11 +23,12 @@
     "jsxImportSource": "@kitajs/html",
     "plugins": [{ "name": "@kitajs/ts-html-plugin" }],
      "types": [
-	"vite/client",
-	"vite-plugin-pwa/svelte",
-	"unplugin-info/client",
-	"@types/w3c-web-hid",
-	"chrome"
+       "vite/client",
+       "vite-plugin-pwa/svelte",
+       "unplugin-info/client",
+       "@types/w3c-web-hid",
+       "@types/w3c-web-serial",
+       "chrome"
     ]
   }
 }

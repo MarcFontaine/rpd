@@ -37,7 +37,6 @@ export async function initProfile() {
   }
   if (webserial_enable.value) {
     WebSerial.initWebSerial();
-    WebSerial.connectToPort();
   }
   if (rig_to_usb_enable.value) {
     initRigToUsb();
