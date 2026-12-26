@@ -100,17 +100,16 @@ function handleHidInput(event: HIDInputReportEvent) {
 export function processHIDbytes(bytes: Uint8Array)
 {
   const report = deserializeHIDReport(bytes);
+  const decoder  = new TextDecoder("utf-8");
   if (report.ok()) {
-    const msg_string = (new TextDecoder("utf-8")).decode(
-      report.value.cat_rx_msg
-    );
+    const msg = report.value.cat_rx_msg!;
     pushLog(
       { src: 'rig_to_usb:cat_rx_msg'
         , date: new Date()
-        , msg: report.value.cat_rx_msg
-	, data: msg_string
+        , msg: decoder.decode(msg)
+	, data: msg
       });
-    setReturnMsg(msg_string);
+    setReturnMsg(msg);
   } else {
     console.error("Decode Error",bytes);
     console.error("Decode Error",report.error);

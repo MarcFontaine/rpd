@@ -12,6 +12,7 @@ const formatter = new Intl.DateTimeFormat('en-US',{
   fractionalSecondDigits: 3
   });
 
+  const decoder = new TextDecoder();
 </script>
 
 <div>
@@ -20,6 +21,6 @@ const formatter = new Intl.DateTimeFormat('en-US',{
       Sync RigStatus
     </button>
   </span>
-  <pre>last: {rig.returnMsg ? rig.returnMsg : "not available"}</pre>
-  <pre>prev: {rig.returnMsg2 ? rig.returnMsg2 : "not available"}</pre>
+  <pre>last: {rig.returnMsg ? decoder.decode(rig.returnMsg) : "not available"}</pre>
+  <pre>prev: {rig.returnMsg2 ? decoder.decode(rig.returnMsg2) : "not available"}</pre>
 </div>

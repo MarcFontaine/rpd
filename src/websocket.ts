@@ -20,6 +20,7 @@ export async function connect (url: string) {
       evt.data.text().then(
         function(value: string) {
 	  const xk852Status = matchReturnMsg(value);
+// @ts-expect-error
 	  setReturnMsg(xk852Status);
 	  pushLog(
 	    { src: 'hamlib_return(websocket)'

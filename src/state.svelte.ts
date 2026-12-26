@@ -34,8 +34,8 @@ export const gui = $state(
   });
 
 export const rig = $state(
-  { returnMsg: null as (string | null)
-  , returnMsg2: null as (string | null)
+  { returnMsg: null as (Uint8Array | null)
+  , returnMsg2: null as (Uint8Array | null)
   , time: null as (number | null)
   , frequency: null as (number | null)
   , bfo: null as (number | null)

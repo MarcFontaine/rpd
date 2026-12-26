@@ -1,14 +1,11 @@
-import {sendCmdCallback, demoMode, rigSyncInterval} from './state.svelte';
-import {type CmdType} from './state.svelte';
-import {setReturnMsg} from './setXK852Status';
+import {rigSyncInterval} from './state.svelte';
 import {type Action} from './ui/action';
 import * as XK852 from './rig/xk852';
 
 const encoder = new TextEncoder();
 
-const minSendCmdDelay = 150; // ms
-let sendCmdTimeOut : ReturnType<typeof setTimeout> | null = null;
 
+/*
 export function sendRateLimitedCmd(c:CmdType) {
   if (Date.now() - latestSendCmdTime > minSendCmdDelay) {
     if (sendCmdTimeOut) clearTimeout(sendCmdTimeOut)
@@ -20,6 +17,7 @@ export function sendRateLimitedCmd(c:CmdType) {
     sendCmdTimeOut = setTimeout(() => sendCmd(c), minSendCmdDelay);
   }
 }
+ */
 
 var syncRigDeamonId:number = 0
 
@@ -37,31 +35,6 @@ function syncRigDeamonWorker(id:number) {
   }
 }
 
-export let latestSendCmdTime = Date.now ();
-
-export function sendCmd(cmd: CmdType) {
-  latestSendCmdTime = Date.now ();
-  if (!demoMode.value) {
-    sendCmdCallback(cmd);
-  } else  {
-    // TODO: setReturnMsg only parses status reports
-    setReturnMsg(cmd.xk852String);
-  }
-}
-
-export function toCmd(cmd: string) {
-  return (toCmdTimeout(cmd, 300))
-};
-
-function toCmdTimeout(cmd: string, timeout:number) {
-  setReturnMsg('...wait...');
-  return (
-    { xk852String: cmd
-    , xk852serialNative: toXK852Cmd(cmd)
-    , rigctld: toRigctld(cmd)
-    , timeout: timeout
-    });
-}
 /**
  * Format XK852
 * @param {string} cmd the command string
@@ -89,7 +62,7 @@ export function toXK852Cmd(cmd: string): Uint8Array {
 * @param {string} cmd the command string
 * @return {string} the hamlib rigctld command
 */
-function toRigctld(cmd: string): string {
+export function toRigctld(cmd: string): string {
   var arr = [];
   arr.push('+\\send_cmd_rx ');
   const binaryCMD = toXK852Cmd(cmd);

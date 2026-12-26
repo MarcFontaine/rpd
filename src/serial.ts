@@ -118,10 +118,12 @@ export async function connectToPort(myPort: SerialPort ): Promise<void> {
             , msg: line
             , data: value
           });
-	setReturnMsg(line);
+	setReturnMsg(value);
       }
     } catch (error) {
       if (!abortController.signal.aborted) {
+	port = undefined;
+	// possibe browser hang (infinite loop)
 	console.error('Serial read error', error);
       }
     } finally {
