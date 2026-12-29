@@ -9,16 +9,83 @@ export function setReturnMsg(msg: Uint8Array):boolean
   // X1 und X0 messages!
   rig.returnMsg2 = rig.returnMsg;
   rig.returnMsg = msg;
-  if(parseXK852Status(msg)) return true;
-  /*
-  if (msg == '\n T  \r') {
+  if (parseXK852Status(msg)) return true;
+  if (parseXK852CM(msg)) return true;
+  if (parseXK852parseError(msg)) {
+    console.log("XK582 parseError message");
+    return true;
+  }
+  if (parseXK852Power(msg)) return true;
+  console.log("parseError", msg);
+  return false;
+}
+
+// The XK852 sends the power status message X0 when the radio is turned on.
+// X0 and X1 messages are also send when the radio is in CW-mode.
+// But not in USB mode !
+export function parseXK852Power(bytes: Uint8Array): boolean{
+  if (bytes.length!=5) return false;
+  const [ lf, s, x, v, cr ] = bytes;
+  if (! (
+    lf == 0x0a
+      && s == 0x20
+      && x == 0x58
+      && (v == 0x30 || 0x31)
+      && cr == 0x0d
+  )) {
+    return false;
+  }
+  if (v == 0x30) {
+    console.log("XK852 report power off");
+  }
+  if (v == 0x31) {
+    console.log("XK852 report power on");
+  }
+  return true;
+}
+
+export function parseXK852parseError(bytes: Uint8Array): boolean{
+  if (bytes.length!=4) return false;
+  const [ lf, st, q, cr ] = bytes;
+  if (! (
+    lf == 0x0a
+      && st == 0x2a
+      && q == 0x3f
+      && cr == 0x0d
+  )) {
+    return false;
+  }
+  return true;
+}
+
+export function parseXK852CM(bytes: Uint8Array): boolean{
+  if (bytes.length!=6) return false;
+  const [ lf, s, t, c1, c0, cr ] = bytes;
+  if (! (
+    lf == 0x0a
+      && s == 0x20
+      && t == 0x54
+      && (isDigit(c1) || c1 == 0x20)
+      && (isDigit(c0) || c1 == 0x20)
+      && cr == 0x0d
+  )) {
+    return false;
+  }
+  if (c1 == 0x20 && c0 == 0x20 ) {
     rig.cm_error = false;
     rig.cm_code = null;
+    return true;
   }
-  if (msg != '\n T  \r') {
-    parseXK852Status(msg);
+  if (c1 == 0x20 && isDigit(c0) ) {
+    rig.cm_error = true;
+    rig.cm_code = c0 - 0x30;
+    return true;
   }
-   */
+  if (isDigit(c1) && isDigit(c0) ) {
+    rig.cm_error = true;
+    rig.cm_code = 10* (c1 - 0x30) + c0 - 0x30;
+    return true;
+  }
   return false;
 }
 
