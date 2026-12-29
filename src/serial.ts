@@ -6,6 +6,9 @@ let port: SerialPort | undefined;
 
 const abortController = new AbortController();
 
+let writer: WritableStreamDefaultWriter<Uint8Array> | null = null;
+let isDisconnected = false;
+
 export const urlParams = new URLSearchParams(window.location.search);
 const bufferSize = 8 * 1024; // 8kB
 
@@ -31,42 +34,110 @@ function markDisconnected(): void {
   port = undefined;
 }
 
-class LineBreakTransformer implements Transformer<Uint8Array, Uint8Array> {
-  private buffer = new Uint8Array(0);
+type XK852Line =
+  | { kind: "data"; payload: Uint8Array }
+  | { kind: "error"; reason: string; raw: Uint8Array };
+
+class LineBreakTransformer implements Transformer<Uint8Array, XK852Line> {
+  private leftOver = new Uint8Array(0);
   private readonly CR = 13;
+  private readonly LF = 10;
 
-  transform(chunk: Uint8Array, controller: TransformStreamDefaultController<Uint8Array>) {
-    const combined = new Uint8Array(this.buffer.length + chunk.length);
-    combined.set(this.buffer);
-    combined.set(chunk, this.buffer.length);
+  transform(chunk: Uint8Array, controller: TransformStreamDefaultController<XK852Line>) {
+    const buffer = new Uint8Array(this.leftOver.length + chunk.length);
+    buffer.set(this.leftOver);
+    buffer.set(chunk, this.leftOver.length);
 
-    let start = 0;
+    let i = 0;
     let crIndex: number;
 
-    while ((crIndex = combined.indexOf(this.CR, start)) !== -1) {
-      controller.enqueue(combined.slice(start, crIndex + 1));
-      start = crIndex + 1;
+    while ((crIndex = buffer.indexOf(this.CR, i)) !== -1) {
+      const msg = buffer.slice(i, crIndex + 1);
+      i = crIndex + 1;
+      const lfIndex: number = msg.lastIndexOf(this.LF);
+      const s = (lfIndex === 0 ? 0 : Math.sign(lfIndex)) as -1 | 0 | 1;
+      switch (s) {
+	case -1:
+          controller.enqueue(
+	    { kind: "error",
+	      reason: "LineBreakTransformer: missing LF",
+	      raw: msg
+	    });
+	  break;
+	case 0:
+          controller.enqueue(
+	    { kind: "data",
+	      payload: msg
+	    });
+	  break;
+	case 1:
+          controller.enqueue(
+	    { kind: "error",
+	      reason: "LineBreakTransformer: missing CR",
+	      raw: msg.slice(0,lfIndex)
+	    });
+          controller.enqueue(
+	    { kind: "data",
+	      payload: msg.slice(lfIndex)
+	    });
+	  break;
+      }
     }
-
-    this.buffer = combined.slice(start);
+    this.leftOver = buffer.slice(i);
   }
 
-  flush(controller: TransformStreamDefaultController<Uint8Array>) {
-    if (this.buffer.length > 0) {
-      controller.enqueue(this.buffer);
-      this.buffer = new Uint8Array(0);
+  flush(controller: TransformStreamDefaultController<XK852Line>) {
+    if (this.leftOver.length > 0) {
+      controller.enqueue(
+	{ kind: "error",
+	  reason: "LineBreakTransformer: flushing parital data",
+	  raw: this.leftOver
+	});
+      this.leftOver = new Uint8Array(0);
     }
   }
 }
 
+const lineBreakPipe : TransformStream<Uint8Array, XK852Line>
+  = new TransformStream<Uint8Array, XK852Line>(
+    new LineBreakTransformer()
+);
+
+const consumer = new WritableStream<XK852Line>({
+  write(packet) {
+    const decoder = new TextDecoder();
+    switch (packet.kind) {
+      case "data":
+	pushLog(
+	  { src: 'serial-read'
+	    , date: new Date()
+            , msg: decoder.decode(packet.payload)
+            , data: packet.payload
+	  });
+	setReturnMsg(packet.payload);
+        break;
+      case "error":
+	pushLog(
+	  { src: 'serial-partial-read'
+	    , date: new Date()
+            , msg: decoder.decode(packet.raw)
+            , data: packet.raw
+	  });
+        break;
+      default:
+	const _exhaustive: never = packet;
+	throw new Error(`Unreachable case: ${JSON.stringify(_exhaustive)}`);
+    }
+  }
+}
+);
+
 
 export async function connectToPort(myPort: SerialPort ): Promise<void> {
-  const decoder = new TextDecoder();
   port = myPort;
   if (!port) {
     return;
   }
-  // TODO: https://wicg.github.io/serial/#setsignals-method
   const options = {
     baudRate: 9600,
     dataBits: 7 as 7,
@@ -93,43 +164,36 @@ export async function connectToPort(myPort: SerialPort ): Promise<void> {
     markDisconnected();
     return;
   }
+  isDisconnected = false;
+  if (port.writable) { writer = port.writable.getWriter();}
 
-  // See: https://wicg.github.io/serial/#dom-serialport-readable
-  // There two kinds of error here:
-  // Recoverable errors (for example parity errors)
-  // and non-recoverable errors
+  if (writer) {
+    writer.closed.catch((err) => {
+    console.warn("Writer closed:", err);
+    writer?.releaseLock();
+    writer = null;
+    });
+  }
+  port.addEventListener("disconnect", () => {
+    isDisconnected = true;
+    if (writer) {
+      writer.releaseLock();
+      writer = null;
+    }
+  });
 
-  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   while (port && port.readable) {
     try {
-      reader = port.readable
-	.pipeThrough(new TransformStream(new LineBreakTransformer()),
-	{ signal: abortController.signal })
-	.getReader();
-
-      while (true) {
-	const { value, done } = await reader.read();
-	if (done) break;
-	//	console.log('read bytes:', value);
-        const line = decoder.decode(value);
-        pushLog(
-          { src: 'serial-read'
-            , date: new Date()
-            , msg: line
-            , data: value
-          });
-	setReturnMsg(value);
+      await port.readable
+	.pipeThrough(lineBreakPipe, { signal: abortController.signal })
+	.pipeTo(consumer, { signal: abortController.signal });
+    } catch (err) {
+      if ((err as Error)?.name !== "AbortError") {
+	throw err;
       }
-    } catch (error) {
-      if (!abortController.signal.aborted) {
-	port = undefined;
-	// possibe browser hang (infinite loop)
-	console.error('Serial read error', error);
-      }
-    } finally {
-      reader?.releaseLock();
     }
   }
+  await port.close();
 }
 
 /**
@@ -162,21 +226,20 @@ export async function disconnectFromPort(): Promise<void> {
  * Send Data to the serial port
  * @param {Uint8Array} data the command to send
 */
-export function sendSerial(bytes: Uint8Array) {
-  if (port?.writable == null) {
-    console.warn(`unable to find writable port`);
-    return;
-  }
 
-  const writer = port.writable.getWriter();
-  writer.write(bytes);
+export async function sendSerial(bytes: Uint8Array) {
+  if (!writer || isDisconnected) {
+    throw new Error("Port nicht verbunden");
+  }
+  await writer.ready;
+  await writer.write(bytes);
   pushLog(
     { src: 'serial-write'
     , date: new Date()
     , msg: String.fromCharCode(...bytes)
     , data: bytes
     });
-  writer.releaseLock();
+
 }
 
 export async function initWebSerial() {
