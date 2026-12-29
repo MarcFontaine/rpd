@@ -102,14 +102,25 @@ export function processHIDbytes(bytes: Uint8Array)
   const report = deserializeHIDReport(bytes);
   const decoder  = new TextDecoder("utf-8");
   if (report.ok()) {
-    const msg = report.value.cat_rx_msg!;
-    pushLog(
-      { src: 'rig_to_usb:cat_rx_msg'
-        , date: new Date()
-        , msg: decoder.decode(msg)
-	, data: msg
-      });
-    setReturnMsg(msg);
+    if (report.value.cat_rx_skipped && report.value.cat_rx_skipped.length >0 ) {
+      const skipped = report.value.cat_rx_skipped
+      pushLog(
+	{ src: 'rig_to_usb:cat_rx_skipped'
+          , date: new Date()
+          , msg: decoder.decode(skipped)
+	  , data: skipped
+	});
+    }
+    if (report.value.cat_rx_msg) {
+      const msg = report.value.cat_rx_msg!;
+      pushLog(
+	{ src: 'rig_to_usb:cat_rx_msg'
+          , date: new Date()
+          , msg: decoder.decode(msg)
+	  , data: msg
+	});
+      setReturnMsg(msg);
+    }
   } else {
     console.error("Decode Error",bytes);
     console.error("Decode Error",report.error);
