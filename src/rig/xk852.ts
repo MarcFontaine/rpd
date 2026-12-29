@@ -138,8 +138,8 @@ function encodeForRigToUsb(action: Action): EncodeResult<Uint8Array> {
 
 function encodeForSerial(action: Action): EncodeResult<Uint8Array> {
   switch (action.cmd) {
-    case UI_Button.TxOn:  return(encodeSerial('*X2'));
-    case UI_Button.TxOff: return(encodeSerial('*X1'));
+    case UI_Button.TxOn:  return(encodeSerial('*X1'));
+    case UI_Button.TxOff: return(encodeSerial('*X2'));
 
     case UI_Button.MODE_AME: return(encodeSerial('*I1'));
     case UI_Button.MODE_USB: return(encodeSerial('*I2'));
@@ -147,7 +147,7 @@ function encodeForSerial(action: Action): EncodeResult<Uint8Array> {
     case UI_Button.MODE_CW:  return(encodeSerial('*I5'));
     case UI_Button.MODE_ISB: return(encodeSerial('*I6'));
     case UI_Button.XK852_FSK_LP:  return(encodeSerial('*I7'));
-    case UI_Button.XK852_FSK_MID: return(encodeSerial('*I8')); // TODO: check does not work
+    case UI_Button.XK852_FSK_MID: return(encodeSerial('*I8')); // TODO: check does not work?/timeout
     case UI_Button.XK852_FSK_HP:  return(encodeSerial('*I9'));
 
     case UI_Button.XK852_Mode_Off:    return(encodeSerial('*S0'));
